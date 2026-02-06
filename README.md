@@ -9,9 +9,11 @@ Cooking Memoは、YouTube、TikTok、Instagram、Twitter/X などの料理動画
 ### 主な機能
 
 - 動画URLからの自動レシピ抽出（Claude AI使用）
-- 動画のローカル保存（Cloud Storage）
+- 動画URLの保存・管理（元の動画URLを保持する方式）
 - 材料・調理手順の構造化データ管理
 - Share Extension による他アプリからの簡単共有
+
+> **Note**: 動画ファイル自体のCloud Storageへの保存機能は将来対応予定です。現在は動画URLを保持し、再生時は元のプラットフォーム（YouTube、TikTok等）から直接再生する方式を採用しています。
 
 ## 技術スタック
 
@@ -30,7 +32,6 @@ Cooking Memoは、YouTube、TikTok、Instagram、Twitter/X などの料理動画
 | Firebase Cloud Functions | v5.0.0 | サーバーレス処理 |
 | Firebase Admin SDK | v12.0.0 | Firebase管理 |
 | Firestore | - | データベース |
-| Cloud Storage | - | 動画ファイル保存 |
 | Firebase Authentication | - | ユーザー認証 |
 
 ### AI・動画処理
@@ -77,7 +78,6 @@ cooking_memo/
 ├── firebase.json                 # Firebase設定
 ├── firestore.rules               # Firestoreセキュリティルール
 ├── firestore.indexes.json        # Firestoreインデックス
-├── storage.rules                 # Cloud Storageセキュリティルール
 ├── GoogleService-Info.plist      # Firebase iOS設定ファイル
 └── .firebaserc                   # Firebaseプロジェクト設定
 ```
@@ -176,7 +176,6 @@ Emulator UI: http://localhost:4000
 |---------|--------|
 | Auth | 9099 |
 | Firestore | 8080 |
-| Storage | 9199 |
 | Functions | 5001 |
 | Emulator UI | 4000 |
 
@@ -227,7 +226,7 @@ cd functions
 npm run deploy
 ```
 
-### Firestore / Storage ルールのデプロイ
+### Firestoreルールのデプロイ
 
 ```bash
 # Firestoreルールのみ
@@ -236,11 +235,8 @@ firebase deploy --only firestore:rules
 # Firestoreインデックスのみ
 firebase deploy --only firestore:indexes
 
-# Storageルールのみ
-firebase deploy --only storage
-
 # 全てのルールを一括デプロイ
-firebase deploy --only firestore,storage
+firebase deploy --only firestore
 ```
 
 ### 全てをデプロイ
@@ -264,8 +260,7 @@ firebase deploy
 
 - **APIキーの管理**: Claude APIキーは絶対にコードにハードコーディングしないでください
 - **課金**: Claude APIおよびFirebaseは使用量に応じた課金が発生する場合があります
-- **動画サイズ制限**: Cloud Storageのルールにより、100MB以下の動画ファイルのみ保存可能です
-- **処理時間**: 動画のダウンロードとレシピ抽出には最大9分かかる場合があります
+- **処理時間**: レシピ抽出処理には時間がかかる場合があります
 
 ## ライセンス
 

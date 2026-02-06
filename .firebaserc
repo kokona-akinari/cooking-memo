@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "cooking-memo-app"
+    "default": "cooking-memo-2026",
+    "production": "cooking-memo-2026",
+    "legacy": "cooking-memo-app"
   }
 }

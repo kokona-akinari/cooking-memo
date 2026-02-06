@@ -2,23 +2,19 @@
  * Cooking Memo - Cloud Functions
  *
  * YouTube動画からレシピを抽出するためのCloud Functions
+ * 注: Cloud Storageは使用せず、元の動画URLをそのまま保存（コスト0運用）
  */
 
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 import Anthropic from "@anthropic-ai/sdk";
 import youtubeDl from "youtube-dl-exec";
-import * as fs from "fs";
-import * as path from "path";
-import * as os from "os";
 
 // Firebase Admin SDKの初期化
 admin.initializeApp();
 
 // Firestoreインスタンス
 const db = admin.firestore();
-// Cloud Storageインスタンス
-const storage = admin.storage();
 
 // ========================================
 // 型定義
@@ -60,6 +56,7 @@ interface VideoMetadata {
   thumbnail: string;       // サムネイルURL
   duration: number;        // 動画の長さ（秒）
   uploader: string;        // 投稿者名
+  videoUrl: string;        // 直接再生可能な動画URL（yt-dlpから取得）
 }
 
 /**
@@ -69,7 +66,9 @@ interface ProcessRecipeResponse {
   success: boolean;           // 処理成功フラグ
   recipeId?: string;          // 保存されたレシピのドキュメントID
   title?: string;             // レシピタイトル
-  videoUrl?: string;          // Cloud StorageのダウンロードURL
+  sourceUrl?: string;         // 元の動画URL（TikTok/Instagram等）
+  videoUrl?: string;          // 直接再生可能な動画URL
+  thumbnailUrl?: string;      // サムネイルURL
   error?: string;             // エラーメッセージ
   errorCode?: string;         // エラーコード
 }
@@ -139,19 +138,20 @@ function isValidVideoUrl(url: string): boolean {
 }
 
 /**
- * youtube-dl-execを使って動画のメタデータを取得する
+ * youtube-dl-execを使って動画のメタデータと直接再生URLを取得する
+ * 動画のダウンロードは行わず、メタデータのみを取得（コスト0運用）
  *
  * @param url - 動画URL
- * @returns 動画メタデータ
+ * @returns 動画メタデータ（直接再生URL含む）
  * @throws VideoFetchError メタデータ取得に失敗した場合
  */
 async function fetchVideoMetadata(url: string): Promise<VideoMetadata> {
   try {
     // youtube-dlでメタデータのみ取得（ダウンロードしない）
+    // --dump-single-json で動画URLも含めた全情報を取得
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const output = await youtubeDl(url, {
-      dumpSingleJson: true,    // JSON形式で出力
-      skipDownload: true,      // ダウンロードしない
+      dumpSingleJson: true,    // JSON形式で出力（動画URLも含む）
       noCheckCertificates: true,
       preferFreeFormats: true,
     } as any);
@@ -161,92 +161,36 @@ async function fetchVideoMetadata(url: string): Promise<VideoMetadata> {
       title?: string;
       description?: string;
       thumbnail?: string;
-      thumbnails?: Array<{url: string}>;
+      thumbnails?: Array<{url: string; preference?: number}>;
       duration?: number;
       uploader?: string;
       channel?: string;
+      url?: string;           // 直接再生可能な動画URL
+      webpage_url?: string;   // 元のページURL
     };
+
+    // サムネイルURLを取得（最も高品質なものを選択）
+    let thumbnailUrl = metadata.thumbnail || "";
+    if (!thumbnailUrl && metadata.thumbnails && metadata.thumbnails.length > 0) {
+      // preferenceが高いものを優先、なければ最後のもの（通常最高品質）
+      const sortedThumbnails = [...metadata.thumbnails].sort(
+        (a, b) => (b.preference || 0) - (a.preference || 0)
+      );
+      thumbnailUrl = sortedThumbnails[0].url;
+    }
 
     return {
       title: metadata.title || "無題",
       description: metadata.description || "",
-      thumbnail: metadata.thumbnail ||
-        (metadata.thumbnails && metadata.thumbnails.length > 0
-          ? metadata.thumbnails[0].url
-          : ""),
+      thumbnail: thumbnailUrl,
       duration: metadata.duration || 0,
       uploader: metadata.uploader || metadata.channel || "不明",
+      videoUrl: metadata.url || "",  // 直接再生可能なURL（期限付きの場合あり）
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     throw new VideoFetchError(`動画メタデータの取得に失敗しました: ${errorMessage}`);
   }
-}
-
-/**
- * youtube-dl-execを使って動画をダウンロードする
- *
- * @param url - 動画URL
- * @param outputPath - 保存先パス
- * @returns ダウンロードしたファイルのパス
- * @throws VideoFetchError ダウンロードに失敗した場合
- */
-async function downloadVideo(url: string, outputPath: string): Promise<string> {
-  try {
-    // youtube-dlで動画をダウンロード
-    await youtubeDl(url, {
-      output: outputPath,
-      format: "best[ext=mp4]/best",  // MP4形式を優先
-      noCheckCertificates: true,
-    });
-
-    // ダウンロードされたファイルを確認
-    if (!fs.existsSync(outputPath)) {
-      throw new VideoFetchError("動画ファイルが見つかりません");
-    }
-
-    return outputPath;
-  } catch (error) {
-    if (error instanceof VideoFetchError) {
-      throw error;
-    }
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    throw new VideoFetchError(`動画のダウンロードに失敗しました: ${errorMessage}`);
-  }
-}
-
-/**
- * 動画ファイルをCloud Storageにアップロードする
- *
- * @param localFilePath - ローカルファイルパス
- * @param destinationPath - Cloud Storage上の保存先パス
- * @returns 公開URL
- */
-async function uploadToStorage(
-  localFilePath: string,
-  destinationPath: string
-): Promise<string> {
-  const bucket = storage.bucket();
-
-  // ファイルをアップロード
-  await bucket.upload(localFilePath, {
-    destination: destinationPath,
-    metadata: {
-      contentType: "video/mp4",
-      metadata: {
-        uploadedAt: new Date().toISOString(),
-      },
-    },
-  });
-
-  // 公開URLを生成（署名付きURL、7日間有効）
-  const file = bucket.file(destinationPath);
-  const [url] = await file.getSignedUrl({
-    action: "read",
-    expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7日後
-  });
-
-  return url;
 }
 
 /**
@@ -363,29 +307,28 @@ ${description}
 
 /**
  * レシピデータをFirestoreに保存する
+ * Cloud Storageは使用せず、元URLと直接再生URLをそのまま保存
  *
  * @param userId - ユーザーID
  * @param metadata - 動画メタデータ
  * @param recipe - 抽出されたレシピ
- * @param originalUrl - 元の動画URL
- * @param storageUrl - Cloud StorageのURL
+ * @param sourceUrl - 元の動画URL（TikTok/Instagram等のページURL）
  * @returns 保存されたドキュメントのID
  */
 async function saveRecipeToFirestore(
   userId: string,
   metadata: VideoMetadata,
   recipe: ExtractedRecipe,
-  originalUrl: string,
-  storageUrl: string
+  sourceUrl: string
 ): Promise<string> {
   // レシピドキュメントを作成
   const recipeDoc = {
     // 基本情報
     userId: userId,
     title: metadata.title,
-    originalUrl: originalUrl,
-    videoUrl: storageUrl,
-    thumbnailUrl: metadata.thumbnail,
+    sourceUrl: sourceUrl,                    // 元のTikTok/Instagram URL
+    videoUrl: metadata.videoUrl || "",       // yt-dlpで取得した直接再生URL（期限付きの場合あり）
+    thumbnailUrl: metadata.thumbnail,        // サムネイルURL
 
     // 動画メタデータ
     videoMetadata: {
@@ -432,20 +375,20 @@ export const healthCheck = functions
 
 /**
  * 動画URLからレシピを抽出・保存するメイン関数
+ * Cloud Storageを使用せず、元の動画URLをそのまま保存（コスト0運用）
  *
  * 処理フロー:
  * 1. URLバリデーション
- * 2. youtube-dl-execでメタデータ取得
- * 3. 動画をダウンロードしてCloud Storageにアップロード
- * 4. Claude APIで説明文からレシピを構造化抽出
- * 5. Firestoreにレシピデータを保存
- * 6. 結果を返す
+ * 2. yt-dlpでメタデータ取得（--dump-single-json）
+ * 3. Claude APIで説明文からレシピを構造化抽出
+ * 4. Firestoreにレシピデータを保存（元URL + 直接再生URL + サムネイル）
+ * 5. 結果を返す
  */
 export const processRecipeUrl = functions
   .region("asia-northeast1")
   .runWith({
-    timeoutSeconds: 540,  // 最大タイムアウト: 540秒（9分）
-    memory: "1GB",        // メモリ: 1GB（動画処理に必要）
+    timeoutSeconds: 300,  // タイムアウト: 300秒（5分）- ダウンロード不要なので短縮
+    memory: "512MB",      // メモリ: 512MB - ダウンロード不要なので削減
   })
   .https.onCall(async (data, context): Promise<ProcessRecipeResponse> => {
     // 認証チェック（ログインユーザーのみ実行可能）
@@ -479,34 +422,18 @@ export const processRecipeUrl = functions
       };
     }
 
-    // 一時ファイルパスを準備
-    const tempDir = os.tmpdir();
-    const tempFileName = `video_${Date.now()}.mp4`;
-    const tempFilePath = path.join(tempDir, tempFileName);
-
     try {
       // ========================================
-      // Step 2: メタデータ取得
+      // Step 2: メタデータ取得（ダウンロードなし）
       // ========================================
       functions.logger.info(`メタデータ取得開始: ${url}`);
       const metadata = await fetchVideoMetadata(url);
       functions.logger.info(`メタデータ取得完了: ${metadata.title}`);
+      functions.logger.info(`直接再生URL: ${metadata.videoUrl ? "取得成功" : "なし"}`);
+      functions.logger.info(`サムネイルURL: ${metadata.thumbnail ? "取得成功" : "なし"}`);
 
       // ========================================
-      // Step 3: 動画ダウンロード & Cloud Storageアップロード
-      // ========================================
-      functions.logger.info("動画ダウンロード開始");
-      await downloadVideo(url, tempFilePath);
-      functions.logger.info("動画ダウンロード完了");
-
-      // Cloud Storageにアップロード
-      const storagePath = `videos/${userId}/${Date.now()}_${tempFileName}`;
-      functions.logger.info("Cloud Storageアップロード開始");
-      const storageUrl = await uploadToStorage(tempFilePath, storagePath);
-      functions.logger.info("Cloud Storageアップロード完了");
-
-      // ========================================
-      // Step 4: Claude APIでレシピ抽出
+      // Step 3: Claude APIでレシピ抽出
       // ========================================
       functions.logger.info("レシピ抽出開始");
       const recipe = await extractRecipeWithClaude(
@@ -516,26 +443,27 @@ export const processRecipeUrl = functions
       functions.logger.info(`レシピ抽出完了: ${recipe.ingredients.length}個の材料`);
 
       // ========================================
-      // Step 5: Firestoreに保存
+      // Step 4: Firestoreに保存（元URL + 直接再生URL）
       // ========================================
       functions.logger.info("Firestore保存開始");
       const recipeId = await saveRecipeToFirestore(
         userId,
         metadata,
         recipe,
-        url,
-        storageUrl
+        url  // 元のTikTok/Instagram URL
       );
       functions.logger.info(`Firestore保存完了: ${recipeId}`);
 
       // ========================================
-      // Step 6: 成功レスポンス
+      // Step 5: 成功レスポンス
       // ========================================
       return {
         success: true,
         recipeId: recipeId,
         title: metadata.title,
-        videoUrl: storageUrl,
+        sourceUrl: url,                     // 元のURL
+        videoUrl: metadata.videoUrl || "",  // 直接再生URL（期限付きの場合あり）
+        thumbnailUrl: metadata.thumbnail,   // サムネイルURL
       };
     } catch (error) {
       // エラーハンドリング
@@ -572,15 +500,5 @@ export const processRecipeUrl = functions
         error: `処理中にエラーが発生しました: ${errorMessage}`,
         errorCode: "UNKNOWN_ERROR",
       };
-    } finally {
-      // 一時ファイルのクリーンアップ
-      try {
-        if (fs.existsSync(tempFilePath)) {
-          fs.unlinkSync(tempFilePath);
-          functions.logger.info("一時ファイル削除完了");
-        }
-      } catch (cleanupError) {
-        functions.logger.warn("一時ファイル削除エラー:", cleanupError);
-      }
     }
   });
