@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Firebase Storage セキュリティルール
+// 料理メモアプリ用の動画ファイル管理ルール
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ユーザーの動画ファイル用パス
+    // パス形式: users/{userId}/videos/{videoId}
+    match /users/{userId}/videos/{videoId} {
+
+      // ========================================
+      // 読み取りルール
+      // ========================================
+      // - 認証済みユーザーのみ
+      // - 自分のファイルのみアクセス可能
+      allow read: if request.auth != null
+                  && request.auth.uid == userId;
+
+      // ========================================
+      // 書き込みルール
+      // ========================================
+      // - サービスアカウント（Cloud Functions）のみ許可
+      // - request.auth.token.firebase.sign_in_provider が 'service_account' の場合
+      //   または Firebase Admin SDK からのアクセスを許可
+      //
+      // 注意: Cloud Functions からのアクセスは Admin SDK を使用するため、
+      //       セキュリティルールをバイパスします。
+      //       以下のルールはクライアントからの直接アップロードを防ぐためのものです。
+      allow write: if false;  // クライアントからの直接書き込みを禁止
+                              // Cloud Functions (Admin SDK) 経由でのみ書き込み可能
+
+      // ========================================
+      // 補足: 将来的にクライアント直接アップロードを許可する場合のルール例
+      // ========================================
+      // allow write: if request.auth != null
+      //              && request.auth.uid == userId
+      //              && validateVideoFile();
+    }
+
+    // ========================================
+    // 動画ファイルのバリデーション関数
+    // ========================================
+    // - サイズ制限: 100MB以下
+    // - ファイルタイプ: 動画ファイル（mp4, webm, mov, avi）のみ
+    function validateVideoFile() {
+      // 100MB = 100 * 1024 * 1024 バイト
+      let maxSize = 100 * 1024 * 1024;
+
+      // 許可する動画MIMEタイプ
+      let allowedTypes = [
+        'video/mp4',      // MP4形式
+        'video/webm',     // WebM形式
+        'video/quicktime', // MOV形式
+        'video/x-msvideo', // AVI形式
+        'video/mpeg',     // MPEG形式
+        'video/ogg'       // OGG形式
+      ];
+
+      return request.resource.size <= maxSize
+             && request.resource.contentType in allowedTypes;
+    }
+
+    // ========================================
+    // その他のパスはすべてアクセス拒否
+    // ========================================
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

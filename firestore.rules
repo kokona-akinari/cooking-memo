@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Firestore セキュリティルール
+// 料理メモアプリ用のアクセス制御設定
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================
+    // ヘルパー関数
+    // ============================================
+
+    // 認証済みユーザーかどうかを確認
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // 自分自身のデータかどうかを確認（userIdがログインユーザーと一致）
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ============================================
+    // users/{userId}/recipes/{recipeId} コレクション
+    // ユーザーごとのレシピデータ
+    // ============================================
+    match /users/{userId}/recipes/{recipeId} {
+      // 読み取り: 認証済みで自分のデータのみ許可
+      allow read: if isOwner(userId);
+
+      // 作成: 認証済みで自分のコレクションのみ許可
+      allow create: if isOwner(userId);
+
+      // 更新: 認証済みで自分のデータのみ許可
+      allow update: if isOwner(userId);
+
+      // 削除: 認証済みで自分のデータのみ許可
+      allow delete: if isOwner(userId);
+    }
+
+    // ============================================
+    // usersドキュメント本体（必要に応じてプロフィール等）
+    // ============================================
+    match /users/{userId} {
+      // 自分のユーザードキュメントのみ読み書き可能
+      allow read, write: if isOwner(userId);
+    }
+  }
+}

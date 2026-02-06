@@ -1,0 +1,23 @@
+# 依存関係
+node_modules/
+
+# ビルド出力
+functions/lib/
+
+# 環境変数（機密情報）
+functions/.env
+
+# ログファイル
+*.log
+
+# macOS
+.DS_Store
+
+# iOS機密情報
+ios/CookingMemo/CookingMemo/GoogleService-Info.plist
+
+# CocoaPods
+Pods/
+
+# Xcode ユーザー設定
+xcuserdata/
