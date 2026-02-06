@@ -9,8 +9,8 @@ import SwiftUI
 
 /// 新規登録画面
 struct SignUpView: View {
-    // 認証サービスのインスタンス
-    @StateObject private var authService = AuthService.shared
+    // 認証サービスのインスタンス（環境オブジェクトとして注入）
+    @EnvironmentObject var authService: AuthService
 
     // ナビゲーション用
     @Environment(\.dismiss) private var dismiss
@@ -284,5 +284,6 @@ struct ValidationMessageView: View {
 #Preview {
     NavigationStack {
         SignUpView()
+            .environmentObject(AuthService())
     }
 }

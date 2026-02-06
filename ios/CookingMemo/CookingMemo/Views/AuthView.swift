@@ -9,8 +9,8 @@ import SwiftUI
 
 /// 認証状態に応じて表示を切り替えるルートビュー
 struct AuthView: View {
-    // 認証サービスのインスタンス
-    @StateObject private var authService = AuthService.shared
+    // 認証サービスのインスタンス（環境オブジェクトとして注入）
+    @EnvironmentObject var authService: AuthService
 
     var body: some View {
         Group {
@@ -30,8 +30,8 @@ struct AuthView: View {
 
 /// メインのタブビュー（認証後に表示）
 struct MainTabView: View {
-    // 認証サービスのインスタンス
-    @ObservedObject private var authService = AuthService.shared
+    // 認証サービスのインスタンス（環境オブジェクトとして注入）
+    @EnvironmentObject var authService: AuthService
 
     var body: some View {
         TabView {
@@ -98,7 +98,8 @@ struct FavoritesPlaceholderView: View {
 
 /// 設定画面のプレースホルダー
 struct SettingsPlaceholderView: View {
-    @ObservedObject private var authService = AuthService.shared
+    // 認証サービスのインスタンス（環境オブジェクトとして注入）
+    @EnvironmentObject var authService: AuthService
 
     var body: some View {
         List {
@@ -136,8 +137,10 @@ struct SettingsPlaceholderView: View {
 
 #Preview("認証済み") {
     AuthView()
+        .environmentObject(AuthService())
 }
 
 #Preview("未認証") {
     LoginView()
+        .environmentObject(AuthService())
 }

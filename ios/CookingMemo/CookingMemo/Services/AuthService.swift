@@ -40,14 +40,9 @@ class AuthService: ObservableObject {
     /// Apple Sign In用のnonce
     private var currentNonce: String?
 
-    // MARK: - Singleton
-
-    /// 共有インスタンス
-    static let shared = AuthService()
-
     // MARK: - Initializer
 
-    private init() {
+    init() {
         // 認証状態の変化を監視
         setupAuthStateListener()
     }

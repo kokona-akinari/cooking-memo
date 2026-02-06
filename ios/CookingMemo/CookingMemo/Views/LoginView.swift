@@ -10,8 +10,8 @@ import AuthenticationServices
 
 /// ログイン画面
 struct LoginView: View {
-    // 認証サービスのインスタンス
-    @StateObject private var authService = AuthService.shared
+    // 認証サービスのインスタンス（環境オブジェクトとして注入）
+    @EnvironmentObject var authService: AuthService
 
     // 入力フィールドの状態
     @State private var email = ""
@@ -350,4 +350,5 @@ struct LoginView: View {
 
 #Preview {
     LoginView()
+        .environmentObject(AuthService())
 }
