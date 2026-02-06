@@ -25,6 +25,10 @@ struct AuthView: View {
         }
         // 認証状態の変化にアニメーションを適用
         .animation(.easeInOut, value: authService.isAuthenticated)
+        .onAppear {
+            // アプリ起動時にテーマを適用
+            AppTheme.configureAppearance()
+        }
     }
 }
 
@@ -57,41 +61,49 @@ struct MainTabView: View {
                                 }
                             } label: {
                                 Image(systemName: "person.circle")
+                                    .foregroundColor(.white)
                             }
                         }
                     }
+                    .chineseNavigationStyle()
             }
             .tabItem {
                 Label("レシピ", systemImage: "book")
             }
 
-            // お気に入りタブ（将来の拡張用）
+            // お気に入りタブ
             NavigationStack {
                 FavoritesPlaceholderView()
+                    .chineseNavigationStyle()
             }
             .tabItem {
                 Label("お気に入り", systemImage: "heart")
             }
 
-            // 設定タブ（将来の拡張用）
+            // 設定タブ
             NavigationStack {
                 SettingsPlaceholderView()
+                    .chineseNavigationStyle()
             }
             .tabItem {
                 Label("設定", systemImage: "gearshape")
             }
         }
+        .tint(.chineseGold)
     }
 }
 
 /// お気に入り画面のプレースホルダー
 struct FavoritesPlaceholderView: View {
     var body: some View {
-        ContentUnavailableView(
-            "お気に入り",
-            systemImage: "heart",
-            description: Text("お気に入りのレシピがここに表示されます")
-        )
+        VStack {
+            EmptyListMascotView(
+                title: "お気に入りはまだありません",
+                subtitle: "レシピをお気に入りに追加しましょう"
+            )
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.creamWhite)
         .navigationTitle("お気に入り")
     }
 }
@@ -104,9 +116,11 @@ struct SettingsPlaceholderView: View {
     var body: some View {
         List {
             // アカウント情報セクション
-            Section("アカウント") {
+            Section {
                 if let email = authService.currentUser?.email {
                     HStack {
+                        Image(systemName: "envelope.fill")
+                            .foregroundColor(.chineseRed)
                         Text("メールアドレス")
                         Spacer()
                         Text(email)
@@ -117,20 +131,35 @@ struct SettingsPlaceholderView: View {
                 Button(role: .destructive) {
                     authService.signOut()
                 } label: {
-                    Text("ログアウト")
+                    HStack {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .foregroundColor(.chineseRed)
+                        Text("ログアウト")
+                            .foregroundColor(.chineseRed)
+                    }
                 }
+            } header: {
+                Text("アカウント")
+                    .foregroundColor(.chineseRed)
             }
 
             // アプリ情報セクション
-            Section("アプリ情報") {
+            Section {
                 HStack {
+                    Image(systemName: "info.circle.fill")
+                        .foregroundColor(.chineseGold)
                     Text("バージョン")
                     Spacer()
                     Text("1.0.0")
                         .foregroundColor(.secondary)
                 }
+            } header: {
+                Text("アプリ情報")
+                    .foregroundColor(.chineseRed)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.creamWhite)
         .navigationTitle("設定")
     }
 }

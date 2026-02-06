@@ -15,11 +15,13 @@
 		1118708294CD8303463509E6 /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B28ECA0923D6592B491F1CC /* SignUpView.swift */; };
 		19EEAB2964C45D162AE9861F /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 037AD4EF3CC331EEE4E7B961 /* FirebaseAuth */; };
 		1B11A328A3663EC2CFB697A9 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693BF14B514AC266EE9AE1EA /* ShareViewController.swift */; };
+		1C0BF497DF845D788BB4850E /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 968669B214843E5F6EC5FEAD /* AppTheme.swift */; };
 		308280BF5C6D16F1DB4729E6 /* RecipeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4755C094A714EBAA7C8B9712 /* RecipeDetailView.swift */; };
 		34F22509234A41A2758E7882 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BA26FC0F1637717EDDCC83B /* ContentView.swift */; };
 		39F16670826D5324E3D767E7 /* RecipeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7468197046A923BDE0B3410A /* RecipeListView.swift */; };
 		3B408F394F713A1A9005E467 /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B40B80F43F57A4F0E74BD0 /* Recipe.swift */; };
 		47FD51AEC2627E91F160994E /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 32E773A87C5D87F80B4ACABD /* FirebaseFirestore */; };
+		637E277C02A91A2E7BC7050D /* MascotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4687CD517F34820CB3F81BD6 /* MascotView.swift */; };
 		67780B66FC66BBC7B11E6599 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A567D2A9B942A9468A340864 /* GoogleSignIn */; };
 		689D00781EF8531ED15055D2 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 3C25DD9D914F2803D19B912E /* GoogleSignInSwift */; };
 		86D5EADAC22F74E614B795A2 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 6706897575DF5EC5D29EC8D1 /* FirebaseAuth */; };
@@ -61,6 +63,7 @@
 		18D6BBDC821F65B2C2E81841 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		1EA8ECDF863319A9E3D11B0B /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
 		30EF4298FDC4796F098F1606 /* FirebaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseService.swift; sourceTree = "<group>"; };
+		4687CD517F34820CB3F81BD6 /* MascotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MascotView.swift; sourceTree = "<group>"; };
 		4755C094A714EBAA7C8B9712 /* RecipeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeDetailView.swift; sourceTree = "<group>"; };
 		5EA534C8737E501D878E12AE /* CookingMemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CookingMemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		693BF14B514AC266EE9AE1EA /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
@@ -71,6 +74,7 @@
 		7F9ACD6AF27B5FB55A1973B4 /* CookingMemo Share Extension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "CookingMemo Share Extension.entitlements"; sourceTree = "<group>"; };
 		81139622F473B14A4A31682B /* CookingMemo Share Extension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "CookingMemo Share Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		965F121040FE4EF4E3BAA938 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		968669B214843E5F6EC5FEAD /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		AE10F4FB579339F0177DE812 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AE4021577C532246B0DE0E97 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F641C631BD8179523A63F8C8 /* CookingMemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingMemoApp.swift; sourceTree = "<group>"; };
@@ -119,6 +123,14 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
+		829889C81C1A7169770B65CC /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				968669B214843E5F6EC5FEAD /* AppTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
 		9E74419E4DBCC7BACC8AC528 = {
 			isa = PBXGroup;
 			children = (
@@ -143,6 +155,7 @@
 			children = (
 				3347F09CF369DBD5AB329492 /* Models */,
 				32342EB484904B398783061C /* Services */,
+				829889C81C1A7169770B65CC /* Theme */,
 				E7AC2640070D822EC3FB156E /* Views */,
 				AE10F4FB579339F0177DE812 /* Assets.xcassets */,
 				7BA26FC0F1637717EDDCC83B /* ContentView.swift */,
@@ -162,9 +175,18 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		DBF35FA8F4073381A35C991E /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				4687CD517F34820CB3F81BD6 /* MascotView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
 		E7AC2640070D822EC3FB156E /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				DBF35FA8F4073381A35C991E /* Components */,
 				1EA8ECDF863319A9E3D11B0B /* AuthView.swift */,
 				0C7D25165AB44A87C6E26336 /* LoginView.swift */,
 				4755C094A714EBAA7C8B9712 /* RecipeDetailView.swift */,
@@ -292,12 +314,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1C0BF497DF845D788BB4850E /* AppTheme.swift in Sources */,
 				D9156FB9188F1AB2C173D0D7 /* AuthService.swift in Sources */,
 				09751D8B9C191E2140EED80B /* AuthView.swift in Sources */,
 				34F22509234A41A2758E7882 /* ContentView.swift in Sources */,
 				8E3F9CBD45144F391612544A /* CookingMemoApp.swift in Sources */,
 				E8A8484DFA17D8E315F1E5F1 /* FirebaseService.swift in Sources */,
 				0B57198964D5B328049D3E56 /* LoginView.swift in Sources */,
+				637E277C02A91A2E7BC7050D /* MascotView.swift in Sources */,
 				3B408F394F713A1A9005E467 /* Recipe.swift in Sources */,
 				308280BF5C6D16F1DB4729E6 /* RecipeDetailView.swift in Sources */,
 				39F16670826D5324E3D767E7 /* RecipeListView.swift in Sources */,

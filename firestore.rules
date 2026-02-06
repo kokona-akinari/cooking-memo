@@ -44,5 +44,22 @@ service cloud.firestore {
       // 自分のユーザードキュメントのみ読み書き可能
       allow read, write: if isOwner(userId);
     }
+
+    // ============================================
+    // recipes コレクション（ルートレベル）
+    // ============================================
+    match /recipes/{recipeId} {
+      // 読み取り: 認証済みで自分のデータのみ許可
+      allow read: if isAuthenticated() && resource.data.user_id == request.auth.uid;
+
+      // 作成: 認証済みで、user_idが自分のuidと一致する場合のみ許可
+      allow create: if isAuthenticated() && request.resource.data.user_id == request.auth.uid;
+
+      // 更新: 認証済みで自分のデータのみ許可
+      allow update: if isAuthenticated() && resource.data.user_id == request.auth.uid;
+
+      // 削除: 認証済みで自分のデータのみ許可
+      allow delete: if isAuthenticated() && resource.data.user_id == request.auth.uid;
+    }
   }
 }

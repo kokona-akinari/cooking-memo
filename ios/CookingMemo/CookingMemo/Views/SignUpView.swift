@@ -49,9 +49,12 @@ struct SignUpView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 40)
+            .frame(maxWidth: .infinity)
+            .background(Color.creamWhite)
         }
         .navigationTitle("新規登録")
         .navigationBarTitleDisplayMode(.inline)
+        .chineseNavigationStyle()
         // エラーアラート
         .alert("エラー", isPresented: .constant(authService.errorMessage != nil)) {
             Button("OK") {
@@ -81,16 +84,14 @@ struct SignUpView: View {
     /// ヘッダービュー
     private var headerView: some View {
         VStack(spacing: 16) {
-            // アイコン
-            Image(systemName: "person.crop.circle.badge.plus")
-                .resizable()
-                .frame(width: 80, height: 70)
-                .foregroundStyle(.orange)
+            // 猫マスコット
+            MascotView(type: .welcome, size: .medium, showMessage: false)
 
             // タイトル
             Text("アカウント作成")
                 .font(.title2)
                 .fontWeight(.bold)
+                .foregroundColor(.darkBrown)
 
             // 説明文
             Text("メールアドレスとパスワードを入力してアカウントを作成してください")
@@ -107,10 +108,10 @@ struct SignUpView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("メールアドレス")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .fontWeight(.medium)
+                    .foregroundColor(.darkBrown)
 
                 TextField("example@email.com", text: $email)
-                    .textFieldStyle(.roundedBorder)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .autocapitalization(.none)
@@ -119,38 +120,41 @@ struct SignUpView: View {
                     .onSubmit {
                         focusedField = .password
                     }
+                    .chineseTextFieldStyle(isFocused: focusedField == .email)
             }
 
             // パスワード入力
             VStack(alignment: .leading, spacing: 8) {
                 Text("パスワード")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .fontWeight(.medium)
+                    .foregroundColor(.darkBrown)
 
                 SecureField("6文字以上", text: $password)
-                    .textFieldStyle(.roundedBorder)
                     .textContentType(.newPassword)
                     .focused($focusedField, equals: .password)
                     .submitLabel(.next)
                     .onSubmit {
                         focusedField = .confirmPassword
                     }
+                    .chineseTextFieldStyle(isFocused: focusedField == .password)
             }
 
             // パスワード確認入力
             VStack(alignment: .leading, spacing: 8) {
                 Text("パスワード（確認）")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .fontWeight(.medium)
+                    .foregroundColor(.darkBrown)
 
                 SecureField("もう一度入力", text: $confirmPassword)
-                    .textFieldStyle(.roundedBorder)
                     .textContentType(.newPassword)
                     .focused($focusedField, equals: .confirmPassword)
                     .submitLabel(.done)
                     .onSubmit {
                         performSignUp()
                     }
+                    .chineseTextFieldStyle(isFocused: focusedField == .confirmPassword)
             }
         }
     }
@@ -191,12 +195,8 @@ struct SignUpView: View {
             performSignUp()
         } label: {
             Text("登録")
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(.orange)
+        .buttonStyle(ChineseRedButtonStyle(isDisabled: !isFormValid))
         .disabled(!isFormValid)
     }
 
@@ -211,7 +211,7 @@ struct SignUpView: View {
             } label: {
                 Text("ログイン")
                     .fontWeight(.semibold)
-                    .foregroundColor(.orange)
+                    .foregroundColor(.chineseRed)
             }
         }
         .font(.footnote)
@@ -220,12 +220,10 @@ struct SignUpView: View {
     /// ローディングオーバーレイ
     private var loadingOverlay: some View {
         ZStack {
-            Color.black.opacity(0.3)
+            Color.black.opacity(0.4)
                 .ignoresSafeArea()
 
-            ProgressView()
-                .scaleEffect(1.5)
-                .tint(.white)
+            LoadingMascotView(message: "登録中...")
         }
     }
 
@@ -271,12 +269,12 @@ struct ValidationMessageView: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: isValid ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                .foregroundColor(isValid ? .green : .red)
+                .foregroundColor(isValid ? .chineseGold : .chineseRed)
                 .font(.caption)
 
             Text(message)
                 .font(.caption)
-                .foregroundColor(isValid ? .green : .red)
+                .foregroundColor(isValid ? .chineseGold : .chineseRed)
         }
     }
 }

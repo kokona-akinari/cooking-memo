@@ -44,25 +44,31 @@ class FirebaseService: ObservableObject {
     func fetchRecipes() async {
         guard let userId = currentUserId else {
             errorMessage = "ログインが必要です"
+            print("❌ fetchRecipes: ログインが必要です")
             return
         }
 
+        print("🔍 fetchRecipes: userId = \(userId)")
         isLoading = true
         errorMessage = nil
 
         do {
-            // ユーザーのレシピを作成日時降順で取得
+            // まずソートなしでシンプルに取得してみる
             let snapshot = try await recipesCollection
                 .whereField("user_id", isEqualTo: userId)
-                .order(by: "created_at", descending: true)
                 .getDocuments()
+
+            print("📦 fetchRecipes: \(snapshot.documents.count)件のドキュメント取得")
 
             // ドキュメントをRecipeモデルに変換
             recipes = snapshot.documents.compactMap { document in
-                try? document.data(as: Recipe.self)
+                print("  - doc: \(document.documentID)")
+                return try? document.data(as: Recipe.self)
             }
+            print("✅ fetchRecipes: \(recipes.count)件のレシピに変換成功")
         } catch {
             errorMessage = "レシピの取得に失敗しました: \(error.localizedDescription)"
+            print("❌ fetchRecipes error: \(error)")
         }
 
         isLoading = false
@@ -75,8 +81,11 @@ class FirebaseService: ObservableObject {
     func addRecipe(_ recipe: Recipe) async -> String? {
         guard let userId = currentUserId else {
             errorMessage = "ログインが必要です"
+            print("❌ addRecipe: ログインが必要です")
             return nil
         }
+
+        print("➕ addRecipe: \(recipe.title) for user \(userId)")
 
         do {
             // ユーザーIDを設定してレシピを作成
@@ -85,13 +94,12 @@ class FirebaseService: ObservableObject {
 
             // Firestoreに追加
             let documentRef = try recipesCollection.addDocument(from: newRecipe)
-
-            // ローカルのリストを更新
-            await fetchRecipes()
+            print("✅ addRecipe: 追加成功 ID=\(documentRef.documentID)")
 
             return documentRef.documentID
         } catch {
             errorMessage = "レシピの追加に失敗しました: \(error.localizedDescription)"
+            print("❌ addRecipe error: \(error)")
             return nil
         }
     }

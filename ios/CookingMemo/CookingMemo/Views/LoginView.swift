@@ -60,9 +60,12 @@ struct LoginView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 40)
+                .frame(maxWidth: .infinity)
+                .background(Color.creamWhite)
             }
             .navigationTitle("ログイン")
             .navigationBarTitleDisplayMode(.inline)
+            .chineseNavigationStyle()
             // エラーアラート
             .alert("エラー", isPresented: .constant(authService.errorMessage != nil)) {
                 Button("OK") {
@@ -98,19 +101,17 @@ struct LoginView: View {
 
     // MARK: - View Components
 
-    /// ヘッダービュー（ロゴとタイトル）
+    /// ヘッダービュー（マスコットとタイトル）
     private var headerView: some View {
         VStack(spacing: 16) {
-            // アプリアイコン
-            Image(systemName: "fork.knife.circle.fill")
-                .resizable()
-                .frame(width: 80, height: 80)
-                .foregroundStyle(.orange)
+            // 猫マスコット
+            MascotView(type: .welcome, size: .large, isAnimating: true)
 
             // アプリ名
             Text("CookingMemo")
                 .font(.largeTitle)
                 .fontWeight(.bold)
+                .foregroundColor(.darkBrown)
 
             // サブタイトル
             Text("お気に入りのレシピを保存しよう")
@@ -126,10 +127,10 @@ struct LoginView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("メールアドレス")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .fontWeight(.medium)
+                    .foregroundColor(.darkBrown)
 
                 TextField("example@email.com", text: $email)
-                    .textFieldStyle(.roundedBorder)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .autocapitalization(.none)
@@ -138,22 +139,24 @@ struct LoginView: View {
                     .onSubmit {
                         focusedField = .password
                     }
+                    .chineseTextFieldStyle(isFocused: focusedField == .email)
             }
 
             // パスワード入力
             VStack(alignment: .leading, spacing: 8) {
                 Text("パスワード")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .fontWeight(.medium)
+                    .foregroundColor(.darkBrown)
 
                 SecureField("パスワード", text: $password)
-                    .textFieldStyle(.roundedBorder)
                     .textContentType(.password)
                     .focused($focusedField, equals: .password)
                     .submitLabel(.done)
                     .onSubmit {
                         performLogin()
                     }
+                    .chineseTextFieldStyle(isFocused: focusedField == .password)
             }
         }
     }
@@ -164,12 +167,8 @@ struct LoginView: View {
             performLogin()
         } label: {
             Text("ログイン")
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(.orange)
+        .buttonStyle(ChineseRedButtonStyle(isDisabled: !isFormValid))
         .disabled(!isFormValid)
     }
 
@@ -181,7 +180,7 @@ struct LoginView: View {
         } label: {
             Text("パスワードをお忘れですか？")
                 .font(.footnote)
-                .foregroundColor(.blue)
+                .foregroundColor(.chineseRed)
         }
     }
 
@@ -189,7 +188,7 @@ struct LoginView: View {
     private var dividerView: some View {
         HStack {
             Rectangle()
-                .fill(Color.gray.opacity(0.3))
+                .fill(Color.chineseRed.opacity(0.3))
                 .frame(height: 1)
 
             Text("または")
@@ -197,7 +196,7 @@ struct LoginView: View {
                 .foregroundColor(.secondary)
 
             Rectangle()
-                .fill(Color.gray.opacity(0.3))
+                .fill(Color.chineseRed.opacity(0.3))
                 .frame(height: 1)
         }
     }
@@ -212,31 +211,21 @@ struct LoginView: View {
                 }
             } label: {
                 HStack {
-                    Image("google_logo") // Assets.xcassetsに追加が必要
+                    Image("google_logo")
                         .resizable()
                         .frame(width: 20, height: 20)
                     Text("Googleでログイン")
                         .fontWeight(.medium)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(Color(.systemBackground))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                }
-                .cornerRadius(8)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(WhiteButtonStyle())
 
             // Apple Sign Inボタン
             SignInWithAppleButton(.signIn) { request in
-                // リクエストを準備
                 let appleRequest = authService.prepareAppleSignInRequest()
                 request.requestedScopes = appleRequest.requestedScopes
                 request.nonce = appleRequest.nonce
             } onCompletion: { result in
-                // 結果を処理
                 switch result {
                 case .success(let authorization):
                     Task {
@@ -247,8 +236,8 @@ struct LoginView: View {
                 }
             }
             .signInWithAppleButtonStyle(.black)
-            .frame(height: 44)
-            .cornerRadius(8)
+            .frame(height: 50)
+            .cornerRadius(12)
         }
     }
 
@@ -263,7 +252,7 @@ struct LoginView: View {
             } label: {
                 Text("新規登録")
                     .fontWeight(.semibold)
-                    .foregroundColor(.orange)
+                    .foregroundColor(.chineseRed)
             }
         }
         .font(.footnote)
@@ -321,12 +310,10 @@ struct LoginView: View {
     /// ローディングオーバーレイ
     private var loadingOverlay: some View {
         ZStack {
-            Color.black.opacity(0.3)
+            Color.black.opacity(0.4)
                 .ignoresSafeArea()
 
-            ProgressView()
-                .scaleEffect(1.5)
-                .tint(.white)
+            LoadingMascotView(message: "ログイン中...")
         }
     }
 

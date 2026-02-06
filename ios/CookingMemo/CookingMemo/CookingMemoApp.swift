@@ -7,6 +7,7 @@
 
 import SwiftUI
 import FirebaseCore
+import GoogleSignIn
 
 // Firebaseの初期化を行うAppDelegate
 class AppDelegate: NSObject, UIApplicationDelegate {
@@ -14,7 +15,21 @@ class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
         // Firebaseを初期化
         FirebaseApp.configure()
+
+        // Google Sign-Inの設定
+        // GoogleService-Info.plistからCLIENT_IDを取得して設定
+        if let clientID = FirebaseApp.app()?.options.clientID {
+            GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+        }
+
         return true
+    }
+
+    // Google Sign-InのURLハンドリング
+    func application(_ app: UIApplication,
+                     open url: URL,
+                     options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        return GIDSignIn.sharedInstance.handle(url)
     }
 }
 
